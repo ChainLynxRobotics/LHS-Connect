@@ -18,7 +18,7 @@ export default async function connect() {
 		},
 	});
 	const db = dev ? 'dev' : 'prod';
-	return await mongoose.connect(MONGO_DB_URI, { dbName: db });
+	return mongoose.connect(MONGO_DB_URI, { dbName: db });
 }
 
 export async function getFileBucket() {
