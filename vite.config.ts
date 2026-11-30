@@ -1,5 +1,5 @@
 import { sveltekit } from '@sveltejs/kit/vite';
-import adapter from '@sveltejs/adapter-netlify';
+import adapter from '@sveltejs/adapter-cloudflare';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { defineConfig } from 'vite';
 
@@ -7,9 +7,7 @@ export default defineConfig({
 	plugins: [
 		enhancedImages(),
 		sveltekit({
-			adapter: adapter({
-				edge: false,
-			}),
+			adapter: adapter(),
 			onwarn: (warning, handler) => {
 				if (warning.code === 'state_referenced_locally') return;
 				throw new Error(`[Werror] ${warning.message}`);

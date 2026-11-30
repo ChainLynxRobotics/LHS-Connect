@@ -4,8 +4,11 @@ node_modules
 .output
 .vercel
 .netlify
+.wrangler
 /.svelte-kit
 /build
+
+worker-configuration.d.ts
 
 # OS
 .DS_Store
