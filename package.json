@@ -26,6 +26,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/bcryptjs": "^2.4.6",
 		"@types/luxon": "^3.6.2",
+		"@types/node": "^26.6.11",
 		"@types/papaparse": "^5.3.16",
 		"arctic": "^2.3.4",
 		"autoprefixer": "^10.4.21",

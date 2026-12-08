@@ -8,6 +8,33 @@
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare",
 	},
+	"observability": {
+		"logs": {
+			"enabled": true,
+			"invocation_logs": true,
+		},
+	},
+	"env": {
+		"prod": {
+			"vars": {
+				"PUBLIC_BASE_URL": "https://lhsconnect.thatisame.workers.dev/",
+				"PUBLIC_BASE_SHORT_URL": "https://lhsconnect.thatisame.workers.dev/",
+				"PUBLIC_ANALYTICS_URL": "https://lhsconnect.thatisame.workers.dev/",
+			},
+			"secrets": {
+				"required": [
+					"MONGO_DB_URI",
+					"S3_ACCESS_KEY_ID",
+					"S3_SECRET_ACCESS_KEY",
+					"S3_ENDPOINT",
+					"S3_BUCKET_NAME",
+					"GOOGLE_CLIENT_ID",
+					"GOOGLE_CLIENT_SECRET",
+					"DISCORD_WEBHOOK_URL",
+				],
+			},
+		},
+	},
 	"workers_dev": true,
 	"preview_urls": true,
 }
