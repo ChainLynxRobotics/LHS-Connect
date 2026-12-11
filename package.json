@@ -44,7 +44,7 @@
 		"prettier-plugin-svelte": "^3.4.0",
 		"prettier-plugin-tailwindcss": "^0.6.13",
 		"svelte": "^5.57.2",
-		"svelte-check": "^4.2.2",
+		"svelte-check": "^4.8.0",
 		"svelte-dnd-action": "^0.9.61",
 		"svelte-exmarkdown": "^5.0.1",
 		"tailwind-merge": "^2.6.0",
