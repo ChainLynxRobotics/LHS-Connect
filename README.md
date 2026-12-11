@@ -7,7 +7,7 @@
 - Bell Schedule
 - Contact Info for departments & other useful links
 - Club List
-- Short Link Generator (with short url [`lhs.cx`](https://lhs.cx/make-a-link))
+- Short Link Generator (with short URL [`lhs.cx`](https://lhs.cx/make-a-link))
 - QR Code Generator
 - File Transfer
 
@@ -135,7 +135,7 @@ Then, set the following environment variables to allow the app to access the db:
 MONGO_DB_URI="YOUR_MONGO_DB_URI"
 ```
 
-Make sure the db uri has permission to read/write to a `prod` database when used in production, and a `dev` database when being used in development. Well it is recommended to use different users/uris/databases for each environment, it does work to to use the same uri/user/database for both places, and the code will select which of `prod` or `dev` to use based on the node environment.
+Make sure the DB URI has permission to read/write to a `prod` database when used in production, and a `dev` database when being used in development. Well it is recommended to use different users/uris/databases for each environment, it does work to to use the same uri/user/database for both places, and the code will select which of `prod` or `dev` to use based on the node environment.
 
 ### S3/R2 Bucket
 
