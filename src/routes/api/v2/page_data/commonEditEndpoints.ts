@@ -233,7 +233,7 @@ export const editOrderEndpoints: EndpointsType<{}> = (type, model, validator) =>
 
 		const docs = await model.find().sort({ order: 'asc' }).select('_id').exec();
 		return json({
-			order: docs.map((doc) => doc.id),
+			order: docs.map((doc) => doc._id),
 		});
 	},
 
@@ -247,7 +247,7 @@ export const editOrderEndpoints: EndpointsType<{}> = (type, model, validator) =>
 			let order = await idArrayValidator.validate(await request.json(), { stripUnknown: true });
 
 			// Get all IDs for order checking
-			const allIds = (await model.find().select('_id').exec()).map((doc) => doc.id);
+			const allIds = (await model.find().select('_id').exec()).map((doc) => doc._id) as string[];
 			order = order.filter((id) => allIds.includes(id));
 			if (order.length !== allIds.length || !allIds.every((id) => order.includes(id)))
 				return error(400, { message: 'Invalid IDs' });

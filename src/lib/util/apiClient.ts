@@ -8,7 +8,7 @@ export default async function apiRequest(method: string, url: string, data?: any
 		},
 		body: data ? JSON.stringify(data) : undefined,
 	});
-	const res = await response.json();
+	const res = await response.json() as any;
 	if (response.ok) return res;
 	else throw new Error(res.message);
 }
