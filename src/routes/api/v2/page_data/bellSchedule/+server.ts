@@ -11,7 +11,7 @@ export const GET: RequestHandler = async ({}) => {
 	const startOfDay = new Date(now.setHours(0, 0, 0, 0));
 	const oneWeekAhead = new Date(startOfDay.getTime() + 7 * 24 * 60 * 60 * 1000);
 	const overridesDocs = await BellScheduleOverride.find({
-		date: { $gte: startOfDay, $lt: oneWeekAhead },
+		date: { $gte: startOfDay.getTime(), $lt: oneWeekAhead.getTime() },
 	})
 		.populate('schedule')
 		.exec();
