@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import type { IBellSchedule, IBellScheduleDefaults, IBellScheduleOverride } from './types';
-import { SingleValueModel } from '#lib/models/basicModels.ts';
+import { singleValueModel } from '#lib/models/basicModels.ts';
 import { TIME_STRING_REGEX } from './validator';
 
 // List of bell schedules
@@ -27,10 +27,13 @@ export const bellScheduleSchema = new mongoose.Schema<IBellSchedule>(
 		timestamps: true,
 	}
 );
-export const BellSchedule = mongoose.model('BellSchedule', bellScheduleSchema);
+
+const BELL_SCHEDULE_MODEL_NAME = 'BellSchedule';
+export function bellScheduleModel(conn: Connection) {
+	return conn.model(BELL_SCHEDULE_MODEL_NAME, bellScheduleSchema);
+}
 
 // Default bell schedule IDs for each day of the week (array from sun to sat)
-
 export const bellScheduleDefaultsSchema = new mongoose.Schema<IBellScheduleDefaults>(
 	{
 		bellScheduleIDs: {
@@ -42,7 +45,7 @@ export const bellScheduleDefaultsSchema = new mongoose.Schema<IBellScheduleDefau
 		virtuals: {
 			bellSchedules: {
 				options: {
-					ref: BellSchedule.modelName,
+					ref: BELL_SCHEDULE_MODEL_NAME,
 					localField: 'bellScheduleIDs',
 					foreignField: '_id',
 				},
@@ -51,10 +54,9 @@ export const bellScheduleDefaultsSchema = new mongoose.Schema<IBellScheduleDefau
 		timestamps: true,
 	}
 );
-export const BellScheduleDefaults = SingleValueModel.discriminator(
-	'BellScheduleDefaults',
-	bellScheduleDefaultsSchema
-); // There is only one document of this so we use the SingleValueModel as the base
+export function bellScheduleDefaultsModel(conn: Connection) {
+	return singleValueModel(conn).discriminator('BellScheduleDefaults', bellScheduleDefaultsSchema); // There is only one document of this so we use the SingleValueModel as the base
+}
 
 // Overrides for bell schedules
 
@@ -67,7 +69,7 @@ export const scheduleOverrideSchema = new mongoose.Schema<IBellScheduleOverride>
 		virtuals: {
 			schedule: {
 				options: {
-					ref: BellSchedule.modelName,
+					ref: BELL_SCHEDULE_MODEL_NAME,
 					localField: 'scheduleId',
 					foreignField: '_id',
 					justOne: true,
@@ -77,4 +79,6 @@ export const scheduleOverrideSchema = new mongoose.Schema<IBellScheduleOverride>
 		timestamps: true,
 	}
 );
-export const BellScheduleOverride = mongoose.model('BellScheduleOverride', scheduleOverrideSchema); // Overrides for bell schedules
+export function bellScheduleOverrideModel(conn: Connection) {
+	return conn.model('BellScheduleOverride', scheduleOverrideSchema);
+}

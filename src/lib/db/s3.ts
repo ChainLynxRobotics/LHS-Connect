@@ -1,4 +1,4 @@
-import { UploadedFile } from '#api/file_transfer/model.ts';
+import { uploadedFileModel } from '#api/file_transfer/model.ts';
 import {
 	S3_ACCESS_KEY_ID,
 	S3_BUCKET_NAME,
@@ -6,6 +6,7 @@ import {
 	S3_SECRET_ACCESS_KEY,
 } from '$app/env/private';
 import { DeleteObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import type { Connection } from 'mongoose';
 
 export const s3client = new S3Client({
 	region: 'auto',
@@ -23,8 +24,9 @@ export function startFileClearInterval() {
 	console.log('File clear interval started');
 }
 
-export async function clearFiles() {
-	const files = await UploadedFile.find({
+export async function clearFiles(conn: Connection) {
+	const model = uploadedFileModel(conn);
+	const files = await model.find({
 		uploadedAt: { $lt: new Date(Date.now() - 15 * 60 * 1000) }, // 15 minutes
 	});
 
@@ -39,7 +41,7 @@ export async function clearFiles() {
 			);
 
 			// Remove file metadata from database
-			await UploadedFile.deleteOne({ _id: file._id });
+			await model.deleteOne({ _id: file._id });
 			//console.log(`Deleted file ${file.key} and its metadata from the database`);
 		} catch (error) {
 			console.error(`Failed to delete file ${file.key}:`, error);

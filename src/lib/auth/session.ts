@@ -1,10 +1,10 @@
 import type { ISessionUser } from '#api/users/types.ts';
-import { Session } from '#lib/models/sessionModel.ts';
+import { sessionModel } from '#lib/models/sessionModel.ts';
 import type { ISession } from '#lib/types/session.ts';
 import { sha256 } from '@oslojs/crypto/sha2';
 import { encodeBase32LowerCaseNoPadding } from '@oslojs/encoding';
 import type { Cookies } from '@sveltejs/kit';
-import type { Types } from 'mongoose';
+import type { Connection, Types } from 'mongoose';
 
 const SESSION_DURATION = 1000 * 60 * 60 * 24 * 7; // 1 week
 
@@ -15,16 +15,18 @@ const SESSION_DURATION = 1000 * 60 * 60 * 24 * 7; // 1 week
  * @returns A new session token
  */
 export async function createSession(
+	conn: Connection,
 	user: Types.ObjectId
-): Promise<{ token: string; expires: Date }> {
+): Promise<{  token: string; expires: Date }> {
 	const bytes = new Uint8Array(20);
 	crypto.getRandomValues(bytes);
 	const token = encodeBase32LowerCaseNoPadding(bytes);
 
 	const tokenHash = Buffer.from(sha256(new TextEncoder().encode(token)));
 	const expires = new Date(Date.now() + SESSION_DURATION);
-
-	await new Session({
+	
+	const model = sessionModel(conn);
+	await new model({
 		id: tokenHash,
 		user,
 		expires,
@@ -40,15 +42,16 @@ export async function createSession(
  * @param token The session token to look for
  * @returns ISession if the session is valid, null otherwise
  */
-export async function validateAndRenewSession(token: any): Promise<ISession | null> {
+export async function validateAndRenewSession(conn: Connection, token: any): Promise<ISession | null> {
 	if (!token || typeof token !== 'string' || token.length !== 32) {
 		return null;
 	}
 
 	const newExpires = new Date(Date.now() + SESSION_DURATION);
 
+	const model = sessionModel(conn)
 	const tokenHash = Buffer.from(sha256(new TextEncoder().encode(token)));
-	const session = await Session.findOneAndUpdate(
+	const session = await model.findOneAndUpdate(
 		{ _id: tokenHash },
 		{ $set: { expires: newExpires } }
 	)
@@ -62,7 +65,7 @@ export async function validateAndRenewSession(token: any): Promise<ISession | nu
 	// Because of the way MongoDB handles TTL indexes, we still need to check if the session has expired
 	// And the findOneAndUpdate call above returned the doc before it was updated
 	if (session.expires < new Date()) {
-		await Session.deleteOne({ _id: tokenHash });
+		await model.deleteOne({ _id: tokenHash });
 		return null;
 	}
 	session.expires = newExpires; // Update the expires field to the new expiry date
@@ -75,12 +78,12 @@ export async function validateAndRenewSession(token: any): Promise<ISession | nu
  * @param token The session token to delete
  * @returns true if the session was deleted, false otherwise (e.g. if the token is invalid)
  */
-export async function deleteSession(token: any): Promise<boolean> {
+export async function deleteSession(conn: Connection, token: any): Promise<boolean> {
 	if (typeof token !== 'string' || token.length !== 32) {
 		return false;
 	}
 
-	return await deleteSessionById(Buffer.from(sha256(new TextEncoder().encode(token))));
+	return await deleteSessionById(conn, Buffer.from(sha256(new TextEncoder().encode(token))));
 }
 
 /**
@@ -88,8 +91,8 @@ export async function deleteSession(token: any): Promise<boolean> {
  * @param id The session id to delete
  * @returns true if the session was deleted, false otherwise
  */
-export async function deleteSessionById(id: Buffer): Promise<boolean> {
-	const res = await Session.deleteOne({ _id: id });
+export async function deleteSessionById(conn: Connection, id: Buffer): Promise<boolean> {
+	const res = await sessionModel(conn).deleteOne({ _id: id });
 	return res.deletedCount === 1;
 }
 

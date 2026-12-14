@@ -1,5 +1,5 @@
 import type { ISingleValue } from '#lib/types/basicTypes.ts';
-import mongoose, { type Model } from 'mongoose';
+import mongoose, { Connection, type Model } from 'mongoose';
 
 export const singleValueSchema = new mongoose.Schema<ISingleValue>(
 	{},
@@ -34,5 +34,6 @@ export const singleValueSchema = new mongoose.Schema<ISingleValue>(
  *
  * This is its own model because the other types will use a discriminator to separate the different types of data.
  */
-export const SingleValueModel: Model<ISingleValue> =
-	mongoose.models.SingleValue ?? mongoose.model('SingleValue', singleValueSchema);
+export function singleValueModel(conn: Connection): Model<ISingleValue> {
+	return conn.models.SingleValue ?? conn.model('SingleValue', singleValueSchema);
+}

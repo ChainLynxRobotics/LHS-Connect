@@ -5,7 +5,7 @@ import { error, json } from '@sveltejs/kit';
 import { ValidationError } from 'yup';
 import type { RequestHandler } from './$types';
 import bcryptjs from 'bcryptjs';
-import { ShortLink } from '#api/short_link/model.ts';
+import { shortLinkModel } from '#api/short_link/model.ts';
 
 export const POST: RequestHandler = async ({ locals, params }) => {
 	if (!locals.permissions.has(Permission.MANAGE_SHORT_LINKS))
@@ -15,7 +15,7 @@ export const POST: RequestHandler = async ({ locals, params }) => {
 		const id = idValidator.validateSync(params['id']);
 
 		// Find and update doc in db
-		const doc = await ShortLink.findById(id).exec();
+		const doc = await shortLinkModel(locals.mongodbConnection).findById(id).exec();
 		if (doc === null) return error(404, { message: 'Not found' });
 
 		// Generate new password

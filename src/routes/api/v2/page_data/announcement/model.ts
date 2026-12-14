@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import type { IAnnouncement } from './types';
-import { SingleValueModel } from '#lib/models/basicModels.ts';
+import { singleValueModel } from '#lib/models/basicModels.ts';
 
 export const announcementSchema = new mongoose.Schema<IAnnouncement>(
 	{
@@ -17,4 +17,6 @@ export const announcementSchema = new mongoose.Schema<IAnnouncement>(
 /**
  * This is a key-value pair that stores the announcement, there will only be one of these.
  */
-export const Announcement = SingleValueModel.discriminator('Announcement', announcementSchema);
+export function announcementModel(conn: Connection) {
+	return singleValueModel(conn).discriminator('Announcement', announcementSchema);
+}

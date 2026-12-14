@@ -20,16 +20,14 @@ if (dev) startFileClearInterval();
 export const handle: Handle = async ({ event, resolve }) => {
 	// Connect to MongoDB
 	try {
-		if (mongoose.connection.readyState === 0 || mongoose.connection.readyState === 2) {
-			await connect();
-			console.log('Connected to MongoDB');
-		}
+		event.locals.mongodbConnection = await connect();
+		console.log('Connected to MongoDB');
 	} catch (err) {
 		console.error('Failed to connect to MongoDB', err);
 	}
 
 	const token = event.cookies.get('session');
-	const session = await validateAndRenewSession(token);
+	const session = await validateAndRenewSession(event.locals.mongodbConnection, token);
 	event.locals.session = session;
 
 	event.locals.permissions = new Permissions(session ? session : 0);

@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import { number, string, ValidationError } from 'yup';
-import { ShortLink } from '../model';
+import { shortLinkModel } from '../model';
 import type { RequestHandler } from './$types';
 import { Permission } from '#lib/auth/permissions.ts';
 
@@ -23,11 +23,12 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		const orderBy = await orderByValidator.validate(url.searchParams.get('orderBy'));
 		const order = await orderValidator.validate(url.searchParams.get('order'));
 
-		const totalCount = await ShortLink.countDocuments(
-			search ? { $text: { $search: search } } : {}
-		).exec();
+		const totalCount = await shortLinkModel(locals.mongodbConnection)
+			.countDocuments(search ? { $text: { $search: search } } : {})
+			.exec();
 
-		const linkQuery = ShortLink.find()
+		const linkQuery = shortLinkModel(locals.mongodbConnection)
+			.find()
 			.sort({ [orderBy]: order })
 			.select('+hash');
 		if (search) linkQuery.find({ $text: { $search: search } });

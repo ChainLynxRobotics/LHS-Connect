@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import type { ILinkCard } from './types';
 
 export const linkCardSchema = new mongoose.Schema<ILinkCard>(
@@ -22,4 +22,6 @@ export const linkCardSchema = new mongoose.Schema<ILinkCard>(
 	}
 );
 
-export const UsefulLinksLinkCard = mongoose.model('UsefulLinksLinkCard', linkCardSchema);
+export function usefulLinksLinkCardModel(conn: Connection) {
+	return conn.model('usefulLinksLinkCardModel', linkCardSchema);
+}

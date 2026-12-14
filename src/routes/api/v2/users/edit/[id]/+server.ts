@@ -2,7 +2,7 @@ import { Permission, Permissions } from '#lib/auth/permissions.ts';
 import { idValidator } from '#lib/validation/objectId.ts';
 import { error, json } from '@sveltejs/kit';
 import { ValidationError } from 'yup';
-import { User } from '../../model';
+import { userModel } from '../../model';
 import { userAdminUpdateValidator } from '../../validator';
 import type { RequestHandler } from './$types';
 
@@ -19,7 +19,10 @@ export const PATCH: RequestHandler = async ({ locals, request, params }) => {
 
 		const newPermissions = new Permissions(validatedReq.permissions).strip();
 
-		const doc = await User.findById(id).select('+firstLogin +lastLogin').exec(); // select +firstLogin +lastLogin to get these fields when the user is returned
+		const doc = await userModel(locals.mongodbConnection)
+			.findById(id)
+			.select('+firstLogin +lastLogin')
+			.exec(); // select +firstLogin +lastLogin to get these fields when the user is returned
 		if (doc === null) error(404, { message: 'Not found' });
 		const oldPermissions = new Permissions(doc.permissions).strip();
 
@@ -52,7 +55,7 @@ export const DELETE: RequestHandler = async ({ locals, params }) => {
 		const id = idValidator.validateSync(params['id']);
 
 		// Get and validate body
-		const doc = await User.findById(id).exec();
+		const doc = await userModel(locals.mongodbConnection).findById(id).exec();
 		if (doc === null) error(404, { message: 'Not found' });
 		const oldPermissions = new Permissions(doc.permissions).strip();
 

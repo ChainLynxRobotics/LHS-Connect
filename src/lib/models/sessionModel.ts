@@ -1,10 +1,10 @@
-import { User } from '#api/users/model.ts';
+import { USER_MODEL_NAME, userModel } from '#api/users/model.ts';
 import type { ISession } from '#lib/types/session.ts';
-import mongoose, { type Model, Types } from 'mongoose';
+import mongoose, { Connection, type Model, Types } from 'mongoose';
 
 const sessionSchema = new mongoose.Schema<ISession & { _id: Buffer }>({
 	_id: { type: Buffer, required: true },
-	user: { type: Types.ObjectId, ref: User.modelName, required: true },
+	user: { type: Types.ObjectId, ref: USER_MODEL_NAME, required: true },
 	expires: { type: Date, required: true, expires: 0 },
 });
 sessionSchema
@@ -16,5 +16,7 @@ sessionSchema
 		this._id = id;
 	});
 
-export const Session: Model<ISession> =
-	mongoose.models.Session ?? mongoose.model('Session', sessionSchema);
+export function sessionModel(conn: Connection) {
+	userModel(conn);
+	return conn.models.Session ?? conn.model('Session', sessionSchema);
+}

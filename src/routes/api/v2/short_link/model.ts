@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import type { IShortLink } from './types';
 
 export const shortLinkSchema = new mongoose.Schema<IShortLink>(
@@ -21,4 +21,6 @@ export const shortLinkSchema = new mongoose.Schema<IShortLink>(
 );
 shortLinkSchema.index({ suffix: 'text', url: 'text' });
 
-export const ShortLink = mongoose.model('ShortLink', shortLinkSchema);
+export function shortLinkModel(conn: Connection) {
+	return conn.model('ShortLink', shortLinkSchema);
+}

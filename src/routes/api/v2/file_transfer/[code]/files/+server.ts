@@ -4,7 +4,7 @@ import {
 	fileTransferCodeValidator,
 	fileTransferUploadValidator,
 } from '#api/file_transfer/validator.ts';
-import { UploadedFile } from '#api/file_transfer/model.ts';
+import { uploadedFileModel } from '#api/file_transfer/model.ts';
 import { ValidationError } from 'yup';
 import { error, json } from '@sveltejs/kit';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -14,11 +14,11 @@ import { S3_BUCKET_NAME } from '$app/env/private';
 
 const nanoid = customAlphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', 12);
 
-export const GET: RequestHandler = async ({ params }) => {
+export const GET: RequestHandler = async ({ locals, params }) => {
 	try {
 		const code = await fileTransferCodeValidator.validate(params.code);
-
-		const files = await UploadedFile.find({ code });
+		const model = uploadedFileModel(locals.mongodbConnection);
+		const files = await model.find({ code });
 
 		return json({ results: files.map((file) => file.toObject()) });
 	} catch (e) {
@@ -27,7 +27,7 @@ export const GET: RequestHandler = async ({ params }) => {
 	}
 };
 
-export const POST: RequestHandler = async ({ params, request }) => {
+export const POST: RequestHandler = async ({ locals, params, request }) => {
 	try {
 		const code = await fileTransferCodeValidator.validate(params.code);
 
@@ -64,8 +64,9 @@ export const POST: RequestHandler = async ({ params, request }) => {
 			}
 		);
 
+		const model = uploadedFileModel(locals.mongodbConnection);
 		// Save the file metadata to the database
-		const uploadedFile = new UploadedFile({
+		const uploadedFile = new model({
 			code,
 			key: fileKey,
 			name: file.name,
@@ -75,7 +76,7 @@ export const POST: RequestHandler = async ({ params, request }) => {
 		await uploadedFile.save();
 
 		// Clean up old files
-		clearFiles();
+		clearFiles(locals.mongodbConnection);
 
 		return json({
 			uploadUrl,

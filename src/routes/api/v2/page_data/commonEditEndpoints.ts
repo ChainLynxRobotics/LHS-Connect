@@ -1,7 +1,7 @@
 import { Permission } from '#lib/auth/permissions.ts';
 import type { WithoutID } from '#lib/types/basicTypes.ts';
 import { error, json, type RequestEvent } from '@sveltejs/kit';
-import type { Model } from 'mongoose';
+import type { Connection, Model } from 'mongoose';
 import { array, ValidationError, type ObjectSchema } from 'yup';
 import { idArrayValidator, idValidator } from '#lib/validation/objectId.ts';
 
@@ -14,7 +14,7 @@ type EndpointsType<RouteParams extends Partial<Record<string, string>>> = <
 	TModelType extends object = any,
 >(
 	type: ListType,
-	model: Model<TModelType>,
+	model: (conn: Connection) => Model<TModelType>,
 	validator: ObjectSchema<WithoutID<TModelType>>
 ) => Record<string, (event: TRequestEvent) => Response | Promise<Response>>;
 
@@ -36,7 +36,7 @@ export const editRootEndpoints: EndpointsType<{}> = (type, model, validator) => 
 			error(403, 'You do not have permission to view this resource.');
 
 		// Return all docs
-		return _getAllDocs(model, type);
+		return _getAllDocs(model(locals.mongodbConnection), type);
 	},
 
 	// Creating a new document
@@ -46,15 +46,16 @@ export const editRootEndpoints: EndpointsType<{}> = (type, model, validator) => 
 		try {
 			const req = await validator.validate(await request.json(), { stripUnknown: true });
 
+			const constructedModel = model(locals.mongodbConnection);
 			// If it's a single value doc, we delete the existing one(s) to be replaced
-			if (type === 'singleValue') await model.deleteMany({});
+			if (type === 'singleValue') await constructedModel.deleteMany({});
 
 			// Create doc
-			const doc = new model(req);
+			const doc = new constructedModel(req);
 
 			// If it can be reordered, find the highest order value and set the new doc's order to one higher
 			if (type === 'orderedListValue') {
-				const highestOrderDoc = await model
+				const highestOrderDoc = await constructedModel
 					.find()
 					.sort({ order: 'desc' })
 					.select('order')
@@ -93,7 +94,7 @@ export const editAllEndpoints: EndpointsType<{}> = (type, model, validator) => (
 			error(403, 'You do not have permission to view this resource.');
 
 		// Return all docs
-		return _getAllDocs(model, type);
+		return _getAllDocs(model(locals.mongodbConnection), type);
 	},
 
 	// Update the entire list of documents
@@ -106,15 +107,16 @@ export const editAllEndpoints: EndpointsType<{}> = (type, model, validator) => (
 			const arrayValidator = array().of(validator).min(0).max(1000);
 			let req = await arrayValidator.validate(await request.json(), { stripUnknown: true });
 
+			const constructedModel = model(locals.mongodbConnection);
 			// Delete all existing docs
-			await model.deleteMany().exec();
+			await constructedModel.deleteMany().exec();
 			// Add order field if it's an ordered list value
 			if (type === 'orderedListValue') req = req!.map((doc, i) => ({ ...doc, order: i }));
 			// Insert new docs
-			await model.insertMany(req);
+			await constructedModel.insertMany(req);
 
 			// Return all docs
-			return _getAllDocs(model, type);
+			return _getAllDocs(constructedModel, type);
 		} catch (e) {
 			if (e instanceof ValidationError) error(400, e.message);
 			else throw e;
@@ -148,7 +150,7 @@ export const editIndividualItemEndpoints: EndpointsType<{ id: string }> = (
 			const id = idValidator.validateSync(params.id);
 
 			// Find doc
-			const doc = await model.findById(id).exec();
+			const doc = await model(locals.mongodbConnection).findById(id).exec();
 			if (doc === null) return error(404, { message: 'Not found' });
 
 			return json({
@@ -173,7 +175,7 @@ export const editIndividualItemEndpoints: EndpointsType<{ id: string }> = (
 			const req = await validator.validate(await request.json(), { stripUnknown: true });
 
 			// Find doc in db
-			const doc = await model.findById(id).exec();
+			const doc = await model(locals.mongodbConnection).findById(id).exec();
 			if (doc === null) return error(404, { message: 'Not found' });
 
 			// Update doc
@@ -200,7 +202,7 @@ export const editIndividualItemEndpoints: EndpointsType<{ id: string }> = (
 			const id = idValidator.validateSync(params.id);
 
 			// Find doc
-			const doc = await model.findByIdAndDelete(id).exec();
+			const doc = await model(locals.mongodbConnection).findByIdAndDelete(id).exec();
 			if (doc === null) return error(404, { message: 'Not found' });
 
 			// Return all docs
@@ -231,7 +233,11 @@ export const editOrderEndpoints: EndpointsType<{}> = (type, model, validator) =>
 		// Single value items cannot be reordered, because there can only be one
 		if (type === 'singleValue') return error(405, { message: 'Method not allowed' });
 
-		const docs = await model.find().sort({ order: 'asc' }).select('_id').exec();
+		const docs = await model(locals.mongodbConnection)
+			.find()
+			.sort({ order: 'asc' })
+			.select('_id')
+			.exec();
 		return json({
 			order: docs.map((doc) => doc._id),
 		});
@@ -246,8 +252,11 @@ export const editOrderEndpoints: EndpointsType<{}> = (type, model, validator) =>
 		try {
 			let order = await idArrayValidator.validate(await request.json(), { stripUnknown: true });
 
+			const constructedModel = model(locals.mongodbConnection);
 			// Get all IDs for order checking
-			const allIds = (await model.find().select('_id').exec()).map((doc) => doc._id) as string[];
+			const allIds = (await constructedModel.find().select('_id').exec()).map(
+				(doc) => doc._id
+			) as string[];
 			order = order.filter((id) => allIds.includes(id));
 			if (order.length !== allIds.length || !allIds.every((id) => order.includes(id)))
 				return error(400, { message: 'Invalid IDs' });
@@ -255,7 +264,7 @@ export const editOrderEndpoints: EndpointsType<{}> = (type, model, validator) =>
 			// Update order
 			const promises = [];
 			for (let i = 0; i < order.length; i++) {
-				promises.push(model.findByIdAndUpdate(order[i], { order: i }).exec());
+				promises.push(constructedModel.findByIdAndUpdate(order[i], { order: i }).exec());
 			}
 			await Promise.all(promises);
 

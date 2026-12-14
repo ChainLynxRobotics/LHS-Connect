@@ -1,10 +1,10 @@
 import type { RequestEvent } from './$types';
 import { editRootEndpoints } from '#api/page_data/commonEditEndpoints.ts';
-import { Announcement } from '../model';
+import { announcementModel } from '../model';
 import { announcementValidator } from '../validator';
 
 export const { GET, POST } = editRootEndpoints<RequestEvent>(
 	'singleValue',
-	Announcement,
+	announcementModel,
 	announcementValidator
 );

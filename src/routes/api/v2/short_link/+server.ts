@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import { ValidationError } from 'yup';
 import type { RequestHandler } from './$types';
-import { ShortLink } from './model';
+import { shortLinkModel } from './model';
 import {
 	shortLinkCreateValidator,
 	shortLinkSuffixValidator,
@@ -10,15 +10,15 @@ import {
 import bcryptjs from 'bcryptjs';
 
 // When generating a new short link
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ locals, request }) => {
 	try {
 		const req = await request.json();
 		const validatedReq = await shortLinkCreateValidator.validate(req, { stripUnknown: true });
-
-		const existing = await ShortLink.findOne({ suffix: validatedReq.suffix });
+		const model = shortLinkModel(locals.mongodbConnection);
+		const existing = await model.findOne({ suffix: validatedReq.suffix });
 		if (existing) return error(409, { message: 'Short link already in use' });
 
-		const shortLink = new ShortLink({
+		const shortLink = new model({
 			suffix: validatedReq.suffix,
 			url: validatedReq.url,
 			createdAt: Date.now(),
@@ -40,12 +40,14 @@ export const POST: RequestHandler = async ({ request }) => {
 };
 
 // When "verifying" the link
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ locals, url }) => {
 	try {
 		const suffix = await shortLinkSuffixValidator.validate(url.searchParams.get('suffix'));
 		const password = await shortLinkSuffixValidator.validate(url.searchParams.get('password'));
 
-		const found = await ShortLink.findOne({ suffix: suffix }).select('+hash');
+		const found = await shortLinkModel(locals.mongodbConnection)
+			.findOne({ suffix: suffix })
+			.select('+hash');
 		if (!found) return error(404, { message: 'Short link not found' });
 
 		if (!found.hash)
@@ -71,7 +73,7 @@ export const GET: RequestHandler = async ({ url }) => {
 };
 
 // When updating the link
-export const PATCH: RequestHandler = async ({ request, url }) => {
+export const PATCH: RequestHandler = async ({ locals, request, url }) => {
 	try {
 		const suffix = await shortLinkSuffixValidator.validate(url.searchParams.get('suffix'));
 		const password = await shortLinkSuffixValidator.validate(url.searchParams.get('password'));
@@ -79,7 +81,9 @@ export const PATCH: RequestHandler = async ({ request, url }) => {
 		const req = await request.json();
 		const validatedReq = await shortLinkUrlUpdateValidator.validate(req, { stripUnknown: true });
 
-		const found = await ShortLink.findOne({ suffix: suffix }).select('+hash');
+		const found = await shortLinkModel(locals.mongodbConnection)
+			.findOne({ suffix: suffix })
+			.select('+hash');
 		if (!found) return error(404, { message: 'Short link not found' });
 
 		if (!found.hash)
@@ -105,12 +109,14 @@ export const PATCH: RequestHandler = async ({ request, url }) => {
 };
 
 // When deleting
-export const DELETE: RequestHandler = async ({ url }) => {
+export const DELETE: RequestHandler = async ({ locals, url }) => {
 	try {
 		const suffix = await shortLinkSuffixValidator.validate(url.searchParams.get('suffix'));
 		const password = await shortLinkSuffixValidator.validate(url.searchParams.get('password'));
 
-		const found = await ShortLink.findOne({ suffix: suffix }).select('+hash');
+		const found = await shortLinkModel(locals.mongodbConnection)
+			.findOne({ suffix: suffix })
+			.select('+hash');
 		if (!found) return error(404, { message: 'Short link not found' });
 
 		if (!found.hash)

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import type { IClub } from './types';
 
 export const clubSchema = new mongoose.Schema<IClub>(
@@ -15,4 +15,6 @@ export const clubSchema = new mongoose.Schema<IClub>(
 	}
 );
 
-export const Club = mongoose.models.Club || mongoose.model<IClub>('Club', clubSchema);
+export function clubModel(conn: Connection) {
+	return conn.models.Club || conn.model<IClub>('Club', clubSchema);
+}

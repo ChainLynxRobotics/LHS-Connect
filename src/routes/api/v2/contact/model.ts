@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import type { IContactUsMessage } from './types';
 
 export const contactUsMessageSchema = new mongoose.Schema<IContactUsMessage>({
@@ -8,4 +8,6 @@ export const contactUsMessageSchema = new mongoose.Schema<IContactUsMessage>({
 	message: { type: String, required: true, maxlength: 1024 },
 });
 
-export const ContactUsMessage = mongoose.model('ContactMessage', contactUsMessageSchema);
+export function contactUsMessageModel(conn: Connection) {
+	return conn.model('ContactMessage', contactUsMessageSchema);
+}

@@ -2,6 +2,7 @@
 
 import type { ISession } from '#lib/types/session.ts';
 import { Permissions } from '#lib/auth/permissions.ts';
+import type { Connection } from 'mongoose';
 
 // for information about these interfaces
 declare global {
@@ -10,6 +11,7 @@ declare global {
 		interface Locals {
 			permissions: Permissions;
 			session: ISession | null;
+			mongodbConnection: Connection;
 		}
 		// interface PageData {}
 		// interface PageState {}

@@ -2,11 +2,11 @@ import { ValidationError } from 'yup';
 import { feedbackTypes } from '../../../../lib/components/ContactForm.svelte';
 import type { RequestHandler } from './$types';
 import { contactUsValidator } from './validator';
-import { ContactUsMessage } from './model';
+import { contactUsMessageModel } from './model';
 import { DISCORD_WEBHOOK_URL } from '$app/env/private';
 import { error, json } from '@sveltejs/kit';
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ locals, request }) => {
 	try {
 		const req = await request.json();
 		const validatedReq = await contactUsValidator.validate(req, { stripUnknown: true });
@@ -14,7 +14,8 @@ export const POST: RequestHandler = async ({ request }) => {
 		const typeName = feedbackTypes.find((type) => type.value === validatedReq.type)?.name;
 		if (!typeName) throw new ValidationError(`Invalid type: ${validatedReq.type}`);
 
-		const message = new ContactUsMessage({
+		let model = contactUsMessageModel(locals.mongodbConnection);
+		const message = new model({
 			name: validatedReq.name,
 			email: validatedReq.email,
 			type: validatedReq.type,

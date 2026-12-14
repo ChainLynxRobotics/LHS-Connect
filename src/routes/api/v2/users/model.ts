@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import type { IUser } from './types';
 
 export const userSchema = new mongoose.Schema<IUser>({
@@ -13,4 +13,7 @@ export const userSchema = new mongoose.Schema<IUser>({
 userSchema.index({ name: 'text', email: 'text' });
 userSchema.index({ permissions: 1 });
 
-export const User = mongoose.model('User', userSchema);
+export const USER_MODEL_NAME = 'User';
+export function userModel(conn: Connection) {
+	return conn.model(USER_MODEL_NAME, userSchema);
+}

@@ -2,7 +2,7 @@ import { Permission } from '#lib/auth/permissions.ts';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { number, string, ValidationError } from 'yup';
-import { User } from '../model';
+import { userModel } from '../model';
 
 const pageValidator = number().min(1).default(1).label('page');
 const pageSizeValidator = number().min(5).max(100).default(50).label('pageSize');
@@ -23,8 +23,10 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		const orderBy = await orderByValidator.validate(url.searchParams.get('orderBy'));
 		const order = await orderValidator.validate(url.searchParams.get('order'));
 
-		const totalCount = await User.countDocuments().exec();
-		const userQuery = User.find()
+		const model = userModel(locals.mongodbConnection);
+		const totalCount = await model.countDocuments().exec();
+		const userQuery = model
+			.find()
 			.sort({ [orderBy]: order })
 			.select('+firstLogin +lastLogin');
 		if (search) userQuery.find({ $text: { $search: search } });

@@ -1,5 +1,5 @@
 import urlRegex from '#lib/validation/url.ts';
-import mongoose from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import type { IBulletinBoardNote } from './types';
 
 export const bulletinBoardNoteSchema = new mongoose.Schema<IBulletinBoardNote>(
@@ -17,5 +17,6 @@ export const bulletinBoardNoteSchema = new mongoose.Schema<IBulletinBoardNote>(
 		timestamps: true,
 	}
 );
-
-export const BulletinBoardNote = mongoose.model('BulletinBoardNote', bulletinBoardNoteSchema);
+export function bulletinBoardNoteModel(conn: Connection) {
+	return conn.model('BulletinBoardNote', bulletinBoardNoteSchema);
+}

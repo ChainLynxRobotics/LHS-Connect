@@ -4,9 +4,9 @@ import { decodeIdToken, type OAuth2Tokens } from 'arctic';
 import { google } from '#lib/auth/oauth.ts';
 import { createSession, setSessionTokenCookie } from '#lib/auth/session.ts';
 import { Permission, Permissions } from '#lib/auth/permissions.ts';
-import { User } from '#api/users/model.ts';
+import { userModel } from '#api/users/model.ts';
 
-export const GET: RequestHandler = async ({ url, cookies }) => {
+export const GET: RequestHandler = async ({ locals, url, cookies }) => {
 	const code = url.searchParams.get('code');
 	const state = url.searchParams.get('state');
 	const storedState = cookies.get('google_oauth_state') ?? null;
@@ -31,10 +31,11 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	const name = claims.name as string;
 	const email = claims.email as string;
 	const pfp = claims.picture as string | undefined;
-
-	const existing = await User.findOne({ googleId });
+	
+	const model = userModel(locals.mongodbConnection);
+	const existing = await model.findOne({ googleId });
 	if (existing) {
-		const { token, expires } = await createSession(existing._id);
+		const { token, expires } = await createSession(locals.mongodbConnection, existing._id);
 		await existing.updateOne({ lastLogin: new Date(), name, email, pfp });
 		setSessionTokenCookie(cookies, token, expires);
 		return redirect(302, '/admin/panel');
@@ -43,7 +44,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	const permissions = new Permissions();
 	permissions.add(Permission.VIEW);
 
-	const user = new User({
+	const user = new model({
 		googleId,
 		name,
 		email,
@@ -55,7 +56,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 
 	await user.save();
 
-	const { token, expires } = await createSession(user._id);
+	const { token, expires } = await createSession(locals.mongodbConnection, user._id);
 	setSessionTokenCookie(cookies, token, expires);
 	return redirect(302, '/admin/panel');
 };

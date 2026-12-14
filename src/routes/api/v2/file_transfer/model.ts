@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { Connection } from 'mongoose';
 import type { IUploadedFile } from './types';
 
 export const uploadedFileSchema = new mongoose.Schema<IUploadedFile>({
@@ -10,4 +10,6 @@ export const uploadedFileSchema = new mongoose.Schema<IUploadedFile>({
 	url: { type: String, required: true, maxlength: 512 },
 });
 
-export const UploadedFile = mongoose.model('UploadedFile', uploadedFileSchema);
+export function uploadedFileModel(conn: Connection) {
+	return conn.model('UploadedFile', uploadedFileSchema);
+}

@@ -2,7 +2,7 @@ import { shortLinkAdminUpdateValidator } from '#api/short_link/validator.ts';
 import { Permission } from '#lib/auth/permissions.ts';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { ShortLink } from '#api/short_link/model.ts';
+import { shortLinkModel } from '#api/short_link/model.ts';
 import { ValidationError } from 'yup';
 import { idValidator } from '#lib/validation/objectId.ts';
 
@@ -18,7 +18,7 @@ export const PATCH: RequestHandler = async ({ locals, params, request }) => {
 		const validatedReq = await shortLinkAdminUpdateValidator.validate(req, { stripUnknown: true });
 
 		// Find and update doc in db
-		const doc = await ShortLink.findById(id).exec();
+		const doc = await shortLinkModel(locals.mongodbConnection).findById(id).exec();
 		if (doc === null) return error(404, { message: 'Not found' });
 		doc.set(validatedReq);
 		await doc.save();
@@ -40,7 +40,7 @@ export const DELETE: RequestHandler = async ({ locals, params }) => {
 		const id = idValidator.validateSync(params['id']);
 
 		// Find and delete doc in db
-		const doc = await ShortLink.findById(id).exec();
+		const doc = await shortLinkModel(locals.mongodbConnection).findById(id).exec();
 		if (doc === null) return error(404, { message: 'Not found' });
 		await doc.deleteOne().exec();
 
