@@ -31,7 +31,7 @@ export const GET: RequestHandler = async ({ locals, url, cookies }) => {
 	const name = claims.name as string;
 	const email = claims.email as string;
 	const pfp = claims.picture as string | undefined;
-	
+
 	const model = userModel(locals.mongodbConnection);
 	const existing = await model.findOne({ googleId });
 	if (existing) {

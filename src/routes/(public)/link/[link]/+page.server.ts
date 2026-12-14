@@ -8,7 +8,10 @@ export const load = (async ({ locals, params }) => {
 		return error(404, 'Not Found');
 	}
 
-	const link = await shortLinkModel(locals.mongodbConnection).findOne({ suffix: params.link }).select('url uses').exec();
+	const link = await shortLinkModel(locals.mongodbConnection)
+		.findOne({ suffix: params.link })
+		.select('url uses')
+		.exec();
 	if (!link) return error(404, 'Not Found');
 
 	link.uses += 1;

@@ -17,14 +17,14 @@ const SESSION_DURATION = 1000 * 60 * 60 * 24 * 7; // 1 week
 export async function createSession(
 	conn: Connection,
 	user: Types.ObjectId
-): Promise<{  token: string; expires: Date }> {
+): Promise<{ token: string; expires: Date }> {
 	const bytes = new Uint8Array(20);
 	crypto.getRandomValues(bytes);
 	const token = encodeBase32LowerCaseNoPadding(bytes);
 
 	const tokenHash = Buffer.from(sha256(new TextEncoder().encode(token)));
 	const expires = new Date(Date.now() + SESSION_DURATION);
-	
+
 	const model = sessionModel(conn);
 	await new model({
 		id: tokenHash,
@@ -42,19 +42,20 @@ export async function createSession(
  * @param token The session token to look for
  * @returns ISession if the session is valid, null otherwise
  */
-export async function validateAndRenewSession(conn: Connection, token: any): Promise<ISession | null> {
+export async function validateAndRenewSession(
+	conn: Connection,
+	token: any
+): Promise<ISession | null> {
 	if (!token || typeof token !== 'string' || token.length !== 32) {
 		return null;
 	}
 
 	const newExpires = new Date(Date.now() + SESSION_DURATION);
 
-	const model = sessionModel(conn)
+	const model = sessionModel(conn);
 	const tokenHash = Buffer.from(sha256(new TextEncoder().encode(token)));
-	const session = await model.findOneAndUpdate(
-		{ _id: tokenHash },
-		{ $set: { expires: newExpires } }
-	)
+	const session = await model
+		.findOneAndUpdate({ _id: tokenHash }, { $set: { expires: newExpires } })
 		.populate<{ user: ISessionUser }>('user', '_id name email pfp permissions')
 		.exec();
 
