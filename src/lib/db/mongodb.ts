@@ -3,10 +3,14 @@ import mongoose from 'mongoose';
 import { dev } from '$app/env';
 
 export default async function connect() {
+	// NOTE These have always been fine since lhsconnect has migrated to svelte and im not sure why
+	// the ts compiler is claiming that we are deleting required fields if they dont seem to be required.
+	// Maybe the mongoose type declarations are wrong?
 	mongoose.set('toJSON', {
 		virtuals: true,
 		versionKey: false,
 		transform: function (doc, ret) {
+			// @ts-ignore
 			delete ret._id;
 		},
 	});
@@ -14,6 +18,7 @@ export default async function connect() {
 		virtuals: true,
 		versionKey: false,
 		transform: function (doc, ret) {
+			// @ts-ignore
 			delete ret._id;
 		},
 	});

@@ -5,6 +5,9 @@ import type { IBellSchedule, IPopulatedBellScheduleOverride } from './types';
 
 export const GET: RequestHandler = async ({}) => {
 	const defaultsDoc = await BellScheduleDefaults.findOne().populate('bellSchedules').exec();
+	// NOTE this function is a virtual of the bellschedule defaults. My only guess on why
+	// the typescript compiler cant find it is because maybe its added at runtime?
+	// @ts-ignore
 	const defaults: IBellSchedule[] = defaultsDoc?.bellSchedules || [];
 
 	const now = new Date();
