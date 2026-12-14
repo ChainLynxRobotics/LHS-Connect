@@ -12,9 +12,9 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 
 	// If docId is missing or not a valid 24-hex ObjectId, don't query Mongoose
 	if (!docId || !mongoose.isValidObjectId(docId)) {
-		return json({ result: { name: 'Unknown' } });
+		return json({ result: { name: 'Unknown', pfp: undefined } });
 	}
 
-	const user = await User.findById(docId, 'name').exec();
-	return json({ result: { name: user?.name || 'Unknown' } });
+	const user = await User.findById(docId, 'name pfp').exec();
+	return json({ result: { name: user?.name || 'Unknown', pfp: user?.pfp } });
 };

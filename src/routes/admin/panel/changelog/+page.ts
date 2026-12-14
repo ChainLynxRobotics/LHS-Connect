@@ -56,16 +56,20 @@ export const load = (async (event) => {
 			.concat(shortLinks.results.map((s) => s.editedBy))
 	);
 	const editorIds = [...editorIdSet];
-	const editors = editorIds.map(async (id) => {
-		const name = (await (
-			await event.fetch('/api/v2/users/name?docId=' + id)
-		).json()) as GetResult<IUserName>;
-		if (!name?.result?.name) {
-			return { id, name: 'Unknown' };
-		}
-		return { id, name: name.result.name };
-	});
-
+	const editors = await Promise.all(
+		editorIds.map(async (id) => {
+			const name = (await (
+				await event.fetch('/api/v2/users/name?docId=' + id)
+			).json()) as GetResult<IUserName>;
+			if (!name?.result?.name) {
+				return { id, name: 'Unknown', pfp: undefined };
+			}
+			return { id, name: name.result.name, pfp: name.result.pfp };
+		})
+	);
+	const bellSchedules = (await (
+		await event.fetch('/api/v2/page_data/bellSchedule/bellSchedules/edit')
+	).json()) as GetAllResults<IBellSchedule>;
 	return {
 		announcement,
 		bulletin,

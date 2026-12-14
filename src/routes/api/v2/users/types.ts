@@ -28,4 +28,5 @@ export interface IAdminUserUpdate {
 
 export interface IUserName {
 	name: string;
+	pfp?: string;
 }

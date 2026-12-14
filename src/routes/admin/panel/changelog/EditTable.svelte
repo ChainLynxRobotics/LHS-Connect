@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { Table, TableBody, TableHead, TableHeadCell, Tabs, TabItem } from 'flowbite-svelte';
+	import { QuoteOutline } from 'flowbite-svelte-icons';
+	import BellScheduleTable from '$components/info/BellScheduleTable.svelte';
 	import Edit from './Edit.svelte';
+	import LinkCardContent from '$components/info/LinkCardContent.svelte';
+	import BoardNoteContent from '$components/info/BoardNoteContent.svelte';
 	import type { PageData } from './$types';
 	import type { EditLogProps, GenericEditLogProps } from './types';
 	import type { IEditLog, IEditLogBase } from '$api/changelog/types';
@@ -61,7 +65,11 @@
 	let shortLinkEditLogs = processSingleEditLog(data.shortLinks, genericEditLogs, idCounter);
 
 	// TODO: unify type defs
-	let allItems: { editLog: IEditLogBase; id: number }[] = $derived(genericEditLogs);
+	let allItems: { editLog: IEditLogBase; id: number }[] = $derived(
+		[...genericEditLogs].sort(
+			(a, b) => new Date(b.editLog.createdAt).getTime() - new Date(a.editLog.createdAt).getTime()
+		)
+	);
 
 	function dataType(genericLog: {
 		editLog: IEditLogBase;
@@ -95,6 +103,8 @@
 		if (editLog === undefined) throw new Error('Could not locate edit log');
 		return editLog.editLog;
 	}
+	let editorNames = $derived(new Map(data.editors.map((e) => [e.id, e.name])));
+	let editorPfps = $derived(new Map(data.editors.map((e) => [e.id, e.pfp])));
 </script>
 
 {#snippet table(
@@ -107,89 +117,121 @@
 		<TableHead>
 			<TableHeadCell>Operation</TableHeadCell>
 			<TableHeadCell>Edited By</TableHeadCell>
-			<TableHeadCell>Edited On</TableHeadCell>
+			<TableHeadCell>Edited At</TableHeadCell>
+			<TableHeadCell>Type</TableHeadCell>
 		</TableHead>
 		<TableBody>
 			{#each genericLogs as genericLog}
 				{@const operation = genericLog.editLog.operation}
-				{@const editedBy = genericLog.editLog.editedBy}
+				{@const editedBy = editorNames.get(genericLog.editLog.editedBy) ?? 'Unknown'}
 				{@const editedOn = genericLog.editLog.createdAt}
 				{@const type = dataType(genericLog)}
+				{@const editorPfp = editorPfps.get(genericLog.editLog.editedBy)}
 				{#if type === 'announcement'}
-					<Edit {operation} {editedBy} {editedOn}>
+					<Edit {operation} {editedBy} {editedOn} {type} {editorPfp}>
 						{@render announcementEdit(locateEditLog(announcementBoardEditLogs, genericLog.id))}
 					</Edit>
 				{/if}
 				{#if type === 'bulletin'}
-					<Edit {operation} {editedBy} {editedOn}>
+					<Edit {operation} {editedBy} {editedOn} {type} {editorPfp}>
 						{@render bulletinEdit(locateEditLog(bulletinBoardEditLogs, genericLog.id))}
 					</Edit>
 				{/if}
 				{#if type === 'clubs'}
-					<Edit {operation} {editedBy} {editedOn}>
+					<Edit {operation} {editedBy} {editedOn} {type} {editorPfp}>
 						{@render clubEdit(locateEditLog(clubEditLogs, genericLog.id))}
 					</Edit>
 				{/if}
 				{#if type === 'contacts'}
-					<Edit {operation} {editedBy} {editedOn}>
+					<Edit {operation} {editedBy} {editedOn} {type} {editorPfp}>
 						{@render contactEdit(locateEditLog(contactEditLogs, genericLog.id))}
 					</Edit>
 				{/if}
 				{#if type === 'links'}
-					<Edit {operation} {editedBy} {editedOn}>
+					<Edit {operation} {editedBy} {editedOn} {type} {editorPfp}>
 						{@render linkEdit(locateEditLog(linkEditLogs, genericLog.id))}
 					</Edit>
 				{/if}
 				{#if type === 'schedule'}
-					<Edit {operation} {editedBy} {editedOn}>
-						{@render scheduleEdit(locateEditLog(announcementBoardEditLogs, genericLog.id))}
+					<Edit {operation} {editedBy} {editedOn} {type} {editorPfp}>
+						{@render scheduleEdit(locateEditLog(scheduleEditLogs, genericLog.id))}
 					</Edit>
 				{/if}
+				<!--			
 				{#if type === 'defaultSchedules'}
-					<Edit {operation} {editedBy} {editedOn}>
+					<Edit {operation} {editedBy} {editedOn} {type} {editorPfp}>
 						{@render defaultScheduleEdit(locateEditLog(defaultScheduleEditLogs, genericLog.id))}
 					</Edit>
 				{/if}
 				{#if type === 'scheduleOverrides'}
-					<Edit {operation} {editedBy} {editedOn}>
-						{@render scheduleOverrideEdit(locateEditLog(scheduleEditLogs, genericLog.id))}
+					<Edit {operation} {editedBy} {editedOn} {type} {editorPfp}>
+						{@render scheduleOverrideEdit(locateEditLog(scheduleOverrideEditLogs, genericLog.id))}
 					</Edit>
-				{/if}
+				{/if}-->
 			{/each}
 		</TableBody>
 	</Table>
 {/snippet}
 
 {#snippet announcementEdit(editLog: IEditLog<IAnnouncement>)}
-	<div>This is an announcement</div>
+	<div class="text-lg"><QuoteOutline class="h-6 w-6 shrink-0" />{editLog.data.text}</div>
 {/snippet}
-{#snippet bulletinEdit(editLog: IEditLog<IAnnouncement>)}
-	<div>This is a bulletin</div>
+{#snippet bulletinEdit(editLog: IEditLog<IBulletinBoardNote>)}
+	<BoardNoteContent note={editLog.data as IBulletinBoardNote} />
 {/snippet}
-{#snippet clubEdit(editLog: IEditLog<IAnnouncement>)}
-	<div>This is a club</div>
+{#snippet clubEdit(editLog: IEditLog<IClub>)}
+	<span class="text-lg">
+		<div>Club Name: {editLog.data.name}</div>
+		<div>Description: {editLog.data.desc}</div>
+		<div>Day & Time: {editLog.data.dayAndTime}</div>
+		<div>Location: {editLog.data.location}</div>
+		<div>Advisor: {editLog.data.advisor}</div>
+		<div>Instagram: {editLog.data.instagram}</div>
+	</span>
 {/snippet}
-{#snippet contactEdit(editLog: IEditLog<IAnnouncement>)}
-	<div>This is a contact</div>
+{#snippet contactEdit(editLog: IEditLog<ILinkCard>)}
+	<LinkCardContent card={editLog.data as ILinkCard} />
 {/snippet}
-{#snippet linkEdit(editLog: IEditLog<IAnnouncement>)}
-	<div>This is a link</div>
+{#snippet linkEdit(editLog: IEditLog<ILinkCard>)}
+	<LinkCardContent card={editLog.data as ILinkCard} />
 {/snippet}
-{#snippet scheduleEdit(editLog: IEditLog<IAnnouncement>)}
-	<div>This is a schedule</div>
+{#snippet scheduleEdit(editLog: IEditLog<IBellSchedule>)}
+	<BellScheduleTable schedule={editLog.data as IBellSchedule} reactive={false} />
 {/snippet}
-{#snippet defaultScheduleEdit(editLog: IEditLog<IAnnouncement>)}
-	<div>This is a default schedule</div>
+<!-- Differing types are saved, TODO: fix
+{#snippet defaultScheduleEdit(editLog: IEditLog<IBellScheduleDefaults>)}
+	<BellScheduleTable schedule={editLog.data as IBellScheduleDefaults} reactive={false} />
 {/snippet}
-{#snippet scheduleOverrideEdit(editLog: IEditLog<IAnnouncement>)}
-	<div>This is a schedule override</div>
-{/snippet}
-{#snippet shortLinkEdit(editLog: IEditLog<IAnnouncement>)}
-	<div>This is a short link</div>
-{/snippet}
+{#snippet scheduleOverrideEdit(editLog: IEditLog<IBellScheduleOverride>)}
+	<BellScheduleTable schedule={editLog.data as IBellScheduleOverride} reactive={false} />
+{/snippet}-->
 
 <Tabs>
 	<TabItem open title="All">
 		{@render table(allItems)}
+	</TabItem>
+	<TabItem title="Announcements">
+		{@render table(announcementBoardEditLogs)}
+	</TabItem>
+	<TabItem title="Bulletin Board">
+		{@render table(bulletinBoardEditLogs)}
+	</TabItem>
+	<TabItem title="Clubs">
+		{@render table(clubEditLogs)}
+	</TabItem>
+	<TabItem title="Contacts">
+		{@render table(contactEditLogs)}
+	</TabItem>
+	<TabItem title="Useful Links">
+		{@render table(linkEditLogs)}
+	</TabItem>
+	<TabItem title="Schedule Defaults">
+		{@render table(defaultScheduleEditLogs)}
+	</TabItem>
+	<TabItem title="Schedule Overrides">
+		{@render table(scheduleOverrideEditLogs)}
+	</TabItem>
+	<TabItem title="Saved Schedules">
+		{@render table(scheduleEditLogs)}
 	</TabItem>
 </Tabs>

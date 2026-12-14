@@ -183,8 +183,10 @@ export const editIndividualItemEndpoints: EndpointsType<{ id: string }> = (
 			// Get and validate body
 			const req = await validator.validate(await request.json(), { stripUnknown: true });
 
-			// Find doc in db
-			const doc = await model.findById(id).exec();
+			// Find doc in db (include hidden order field so changelog schema validation succeeds)
+			const query = model.findById(id);
+			if (type === 'orderedListValue' && editLogModel) query.select('+order');
+			const doc = await query.exec();
 			if (doc === null) return error(404, { message: 'Not found' });
 
 			// Update doc
@@ -221,8 +223,9 @@ export const editIndividualItemEndpoints: EndpointsType<{ id: string }> = (
 			// Get and validate the id param
 			const id = idValidator.validateSync(params.id);
 
-			// Find doc
-			const doc = await model.findByIdAndDelete(id).exec();
+			const query = model.findByIdAndDelete(id);
+			if (type === 'orderedListValue' && editLogModel) query.select('+order');
+			const doc = await query.exec();
 			if (doc === null) return error(404, { message: 'Not found' });
 			if (editLogModel) {
 				try {
