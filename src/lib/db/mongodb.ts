@@ -8,7 +8,7 @@ export default async function connect() {
 	// Maybe the mongoose type declarations are wrong?
 	const db = dev ? 'dev' : 'prod';
 	let conn = mongoose.createConnection(MONGO_DB_URI, { dbName: db });
-	conn.set('toJSON', {
+	mongoose.set('toJSON', {
 		virtuals: true,
 		versionKey: false,
 		transform: function (doc: any, ret: any) {
@@ -16,7 +16,7 @@ export default async function connect() {
 			delete ret._id;
 		},
 	});
-	conn.set('toObject', {
+	mongoose.set('toObject', {
 		virtuals: true,
 		versionKey: false,
 		transform: function (doc: any, ret: any) {
