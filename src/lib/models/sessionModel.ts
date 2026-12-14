@@ -17,6 +17,8 @@ sessionSchema
 	});
 
 export function sessionModel(conn: Connection) {
+	// NOTE: You have to create a userModel because
+	// it is referenced by the sessionModel
 	userModel(conn);
 	return conn.models.Session ?? conn.model('Session', sessionSchema);
 }

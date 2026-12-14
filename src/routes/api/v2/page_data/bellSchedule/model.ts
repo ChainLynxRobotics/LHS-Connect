@@ -55,6 +55,9 @@ export const bellScheduleDefaultsSchema = new mongoose.Schema<IBellScheduleDefau
 	}
 );
 export function bellScheduleDefaultsModel(conn: Connection) {
+	// NOTE: You have to create a bellScheduleModel because
+	// it is referenced by the bellScheduleOverrideModel
+	bellScheduleModel(conn);
 	return singleValueModel(conn).discriminator('BellScheduleDefaults', bellScheduleDefaultsSchema); // There is only one document of this so we use the SingleValueModel as the base
 }
 
