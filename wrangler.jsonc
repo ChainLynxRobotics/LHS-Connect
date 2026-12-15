@@ -10,8 +10,17 @@
 	},
 	"observability": {
 		"logs": {
+			"head_sampling_rate": 1,
 			"enabled": true,
 			"invocation_logs": true,
+			"persist": true,
+		},
+		"head_sampling_rate": 1,
+		"redact_query_string": false,
+		"traces": {
+			"enabled": true,
+			"head_sampling_rate": 1,
+			"persist": true,
 		},
 	},
 	"env": {
@@ -34,6 +43,9 @@
 				],
 			},
 		},
+	},
+	"placement": {
+		"region": "aws:us-east1",
 	},
 	"workers_dev": true,
 	"preview_urls": true,
