@@ -62,7 +62,7 @@ export const load = (async (event) => {
 				await event.fetch('/api/v2/users/name?docId=' + id)
 			).json()) as GetResult<IUserName>;
 			if (!name?.result?.name) {
-				return { id, name: 'Unknown', pfp: undefined };
+				return { id, name: 'Unknown' };
 			}
 			return { id, name: name.result.name, pfp: name.result.pfp };
 		})
@@ -80,6 +80,6 @@ export const load = (async (event) => {
 		defaultSchedules,
 		overrides: scheduleOverrides,
 		editors,
-		shortLinks,
+		bellSchedules,
 	};
 }) satisfies PageLoad;
