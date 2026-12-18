@@ -47,6 +47,12 @@
 	"placement": {
 		"region": "aws:us-east1",
 	},
+	"vars": {
+    	"PUBLIC_ANALYTICS_URL": "",
+    	"PUBLIC_BASE_SHORT_URL": "https://lhs-connect.tight-leaf-89b1.workers.dev/",
+    	"PUBLIC_BASE_URL": "https://lhs-connect.tight-leaf-89b1.workers.dev/",
+    	"S3_BUCKET_NAME": "lhsconnect-file-transfer"
+	},
 	"workers_dev": true,
 	"preview_urls": true,
 }
