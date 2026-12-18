@@ -7,7 +7,7 @@ export const uploadedFileSchema = new mongoose.Schema<IUploadedFile>({
 	size: { type: Number, required: true },
 	uploadedAt: { type: Date, default: Date.now },
 	code: { type: String, required: true, maxlength: 9 },
-	url: { type: String, required: true, maxlength: 512 },
+	url: { type: String, required: true, maxlength: 1024 },
 });
 
 export function uploadedFileModel(conn: Connection) {
