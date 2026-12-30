@@ -100,7 +100,7 @@
 <Modal bind:open={resetPasswordConfirm} title="Generate New Password" autoclose autofocus>
 	<p class="text-gray-700 dark:text-gray-300">
 		Are you sure you want to generate a new password for this link? {#if link.hasPassword}This will
-			overwrite the previous onemptied.{/if}
+			overwrite the previous one.{/if}
 	</p>
 	<svelte:fragment slot="footer">
 		<Button color="red" outline on:click={resetPassword}>Yes</Button>
