@@ -21,8 +21,8 @@
 			</span>
 
 			<p class="mb-4 mt-4 text-sm">
-				The above information is collected from your google account. To change it, update it on your
-				google account and log out and back in here.
+				The above information is collected from your Google account. To change it, update it on your
+				Google account, then log out here and sign back in. Keep in mind that this change is global.
 			</p>
 
 			<Button
