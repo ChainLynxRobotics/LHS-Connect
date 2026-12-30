@@ -25,6 +25,6 @@
 		<span class="pb-1 text-right text-xs italic text-gray-500 dark:text-gray-500"
 			>Last updated {updatedAtNormalized.fromNow()}</span
 		>
-		<Tooltip>{updatedAtNormalized.format('llll')}</Tooltip>
+		<Tooltip class="z-40">{updatedAtNormalized.format('llll')}</Tooltip>
 	{/if}
 </div>
