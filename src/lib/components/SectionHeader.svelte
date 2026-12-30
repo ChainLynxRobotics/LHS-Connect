@@ -22,9 +22,9 @@
 <div class="mb-4 flex items-end justify-between gap-2 border-b-4 border-red-500 text-2xl">
 	<h3 class="flex-shrink-0 font-bold">{title}</h3>
 	{#if updatedAtNormalized}
-		<span class="pb-1 text-right text-xs italic text-gray-500 dark:text-gray-500"
+		<span class="z-40 pb-1 text-right text-xs italic text-gray-500 dark:text-gray-500"
 			>Last updated {updatedAtNormalized.fromNow()}</span
 		>
-		<Tooltip>{updatedAtNormalized.format('llll')}</Tooltip>
+		<Tooltip class="z-40">{updatedAtNormalized.format('llll')}</Tooltip>
 	{/if}
 </div>
